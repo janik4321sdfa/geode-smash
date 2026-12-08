@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Geode Smash Tycoon</title>
+<meta name="description" content="Smash rocks, find shiny gems, build a robot arm and travel to new worlds.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 4h14l7 8-14 17L2 12z' fill='%23a66bff' stroke='%232b1a4a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff5d7a"/><stop offset=".25" stop-color="#ffc93c"/><stop offset=".5" stop-color="#5fe08a"/><stop offset=".75" stop-color="#5fb4ff"/><stop offset="1" stop-color="#c56bff"/>
+  </linearGradient>
+</defs></svg>
+
+<canvas id="stage"></canvas>
+
+<div id="ui">
+  <header id="hud-top">
+    <div class="hud-left">
+      <div id="coins-pill" class="pill coins-pill"><i data-icon="coin"></i><div class="coins-txt"><b id="coins">0</b><small id="cps"></small></div></div>
+      <div id="rush-badge" class="rush-badge">2x COINS</div>
+    </div>
+    <div class="hud-mid">
+      <div class="where"><b id="world-name">Pebble River</b><small id="rock-lv">Rock level 1</small></div>
+    </div>
+    <div class="hud-right">
+      <button id="btn-daily" class="round-btn" data-icon="gift" aria-label="Daily gift"><span class="dot"></span></button>
+      <button id="btn-album" class="round-btn wide" data-icon="book" aria-label="Gem book"><span id="album-count" class="btn-num">0/40</span></button>
+      <button id="btn-worlds" class="round-btn" data-icon="map" aria-label="Worlds"><span class="dot"></span></button>
+      <button id="btn-mute" class="round-btn small" aria-label="Sound"></button>
+    </div>
+  </header>
+
+  <div id="goal" class="goal">
+    <div class="goal-main">
+      <div class="goal-label">GOAL</div>
+      <div class="goal-text-wrap"><div id="goal-text">Smash 3 rocks</div><div id="goal-count"></div></div>
+      <div class="goal-bar"><div id="goal-fill"></div></div>
+    </div>
+    <button id="goal-claim" class="goal-claim"><span class="gc-take">Take</span><span id="goal-reward" class="gc-rw"></span></button>
+  </div>
+
+  <button id="btn-rush" class="side-btn left" data-icon="rush"><span class="sb-title">2x Coins</span><span id="rush-sub" class="sb-sub">Watch ad</span></button>
+  <button id="btn-lucky" class="side-btn right" data-icon="lucky"><span id="lucky-count" class="sb-count">1</span><span class="sb-title">Lucky Rock</span><span id="lucky-sub" class="sb-sub">Tap to use</span></button>
+
+  <div id="fx-layer"></div>
+  <div id="hp" class="hp"><div></div></div>
+  <div id="reveal" class="reveal"></div>
+  <div id="tut-hand" class="tut-hand" data-icon="hand"><span>TAP!</span></div>
+  <div id="toasts" class="toasts"></div>
+
+  <section id="shop" class="shop">
+    <div class="shop-head">
+      <div class="shop-title">Upgrades</div>
+      <div class="modes">
+        <button class="mode-btn on" data-mode="1">x1</button>
+        <button class="mode-btn" data-mode="10">x10</button>
+        <button class="mode-btn" data-mode="max">MAX</button>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+</div>
+
+<div id="modal-root"></div>
+
+<div id="loading"><div class="load-gem"></div><div class="load-txt">Loading...</div></div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

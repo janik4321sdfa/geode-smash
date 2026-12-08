@@ -1,0 +1,7 @@
+node_modules/
+_tmp/
+release/
+dist/
+media/*.mp4
+media/*.png
+media/*.jpg
