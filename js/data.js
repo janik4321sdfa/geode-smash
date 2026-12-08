@@ -18,30 +18,46 @@ export const RARITIES = [
 export const WORLDS = [
   {
     id: 0, name: 'Pebble River', short: 'River', cost: 0, hp: 1, value: 1,
-    sky: ['#7fd3ff', '#d9f4ff'], fog: '#bfe8ff', table: '#c98a4b', tableDark: '#8a5a2b',
-    shell: ['#8d8377', '#6f665c', '#a59b8e'], band: '#e8e2d6', decor: 'river',
+    sky: ['#2fbcff', '#b8f0ff'], fog: '#8fdcff', table: '#e8923a', tableDark: '#9a521c',
+    shell: ['#9a8a7a', '#75685b', '#b8a894'], band: '#fff3dc', decor: 'river', accent: '#2fd0ff',
   },
   {
     id: 1, name: 'Sunny Canyon', short: 'Canyon', cost: 3000, hp: 9, value: 10,
-    sky: ['#ffb36b', '#ffe2b3'], fog: '#ffd29a', table: '#d9a066', tableDark: '#9c6431',
-    shell: ['#c07a45', '#9a5a2e', '#d89a63'], band: '#ffe7c7', decor: 'canyon',
+    sky: ['#ff7a2e', '#ffd36b'], fog: '#ffb35c', table: '#f09a4a', tableDark: '#a8521a',
+    shell: ['#cf7a3c', '#a45524', '#e89a5a'], band: '#fff0d0', decor: 'canyon', accent: '#ff7a1a',
   },
   {
     id: 2, name: 'Frosty Cave', short: 'Frost', cost: 150000, hp: 80, value: 90,
-    sky: ['#4b6fd6', '#a9d4ff'], fog: '#9cc4f5', table: '#7ea6c9', tableDark: '#4d6f8e',
-    shell: ['#8aa0b8', '#6a7f96', '#b4c7da'], band: '#f2fbff', decor: 'frost',
+    sky: ['#2f4fff', '#86dcff'], fog: '#6fb4ff', table: '#5fb0ee', tableDark: '#2f6aa8',
+    shell: ['#86a6c8', '#5f7fa6', '#b6d2ee'], band: '#f2fdff', decor: 'frost', accent: '#4ff0ff',
   },
   {
     id: 3, name: 'Lava Mountain', short: 'Lava', cost: 8000000, hp: 700, value: 800,
-    sky: ['#3a0f1e', '#a3301f'], fog: '#6e2418', table: '#4a3a36', tableDark: '#2a201d',
-    shell: ['#3b3533', '#272221', '#55494a'], band: '#ffb070', decor: 'lava',
+    sky: ['#4a0628', '#ff4a1a'], fog: '#b8301a', table: '#5a3e36', tableDark: '#2e1f1b',
+    shell: ['#423734', '#2a2221', '#5e4e4c'], band: '#ffc070', decor: 'lava', accent: '#ff6a00',
   },
   {
     id: 4, name: 'Star Crater', short: 'Star', cost: 450000000, hp: 6000, value: 7500,
-    sky: ['#0b0b2e', '#3a1f6e'], fog: '#241a4d', table: '#3b3a5c', tableDark: '#22213a',
-    shell: ['#4a4560', '#2f2b42', '#6b6390'], band: '#d6c8ff', decor: 'star',
+    sky: ['#10043e', '#7a2ce0'], fog: '#3e1f8a', table: '#4a4290', tableDark: '#262150',
+    shell: ['#544a78', '#342d52', '#7a6cae'], band: '#e2d4ff', decor: 'star', accent: '#d36bff',
   },
 ];
+
+// Fever (active-play reward), Boss geode, flying bonus
+export const FEVER_SECS = 8;
+export const FEVER_DMG = 2;
+export const FEVER_COINS = 2;
+export const FEVER_CRIT = 0.2;
+export const FEVER_FILL = 0.004;   // per tap, x(1 + combo/40) up to x2  (~140 taps = ~35 s)
+export const FEVER_ROCK = 0.06;    // per rock smashed while the player is tapping (combo > 0)
+export const FEVER_DECAY = 0.07;   // per second while not tapping
+export const BOSS_EVERY = 10;      // every 10th rock is a Boss
+export const BOSS_HP = 4;
+export const BOSS_COINS = 1.5;     // on top of guaranteed Rare+ gem
+export const BONUS_COIN_SECS = 12; // flying bonus = N seconds of active income
+export const BONUS_FIRST = [25, 40];
+export const BONUS_EVERY = [35, 55];
+export const BONUS_FLY_SECS = 7;
 
 export const BASE_GEODE_HP = 6;
 export const BASE_GEM_VALUE = 4;

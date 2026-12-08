@@ -3,6 +3,8 @@ import {
   RARITIES, WORLDS, UPGRADES, BASE_GEODE_HP, BASE_GEM_VALUE, upgradeCost,
   hammerDamage, robotRate, robotDamage, polishMult, luckMult, cartPause,
   goldChance, GOLD_MULT, DAILY, FIRST_GOALS,
+  FEVER_SECS, FEVER_DMG, FEVER_COINS, FEVER_CRIT, FEVER_FILL, FEVER_DECAY, FEVER_ROCK,
+  BOSS_EVERY, BOSS_HP, BOSS_COINS, BONUS_COIN_SECS,
 } from './data.js';
 
 export const ALBUM_BONUS = 0.03;
@@ -47,6 +49,11 @@ export function defaultState() {
     muted: false,
     goldFound: 0,
     playSecs: 0,
+    bossIn: BOSS_EVERY - 1,
+    bossWins: 0,
+    music: true,
+    fevers: 0,
+    bonuses: 0,
   };
 }
 
@@ -63,7 +70,20 @@ export class Game {
     this.rock = null;
     this.combo = 0;
     this.comboT = 0;
+    this.fever = 0;      // meter 0..1
+    this.feverLeft = 0;  // seconds of active fever
   }
+
+  feverActive() { return this.feverLeft > 0; }
+
+  startFever() {
+    this.feverLeft = FEVER_SECS;
+    this.fever = 0;
+    this.s.fevers++;
+  }
+
+  // rocks left before the boss (0 = next rock is the boss)
+  bossIn() { return Math.max(0, this.s.bossIn); }
 
   // ---------- derived numbers ----------
   get worldDef() { return WORLDS[this.s.world]; }
@@ -85,12 +105,13 @@ export class Game {
   rushActive() { return this.s.rushLeft > 0; }
 
   coinMult() {
-    return polishMult(this.s.upg.polish) * this.albumMult() * (this.rushActive() ? 2 : 1);
+    return polishMult(this.s.upg.polish) * this.albumMult() * (this.rushActive() ? 2 : 1)
+      * (this.feverActive() ? FEVER_COINS : 1);
   }
 
   hitDamage() {
     const comboMult = 1 + Math.min(this.combo, 50) * 0.02;
-    return hammerDamage(this.s.upg.hammer) * comboMult;
+    return hammerDamage(this.s.upg.hammer) * comboMult * (this.feverActive() ? FEVER_DMG : 1);
   }
 
   robotHitsPerSec() { return robotRate(this.s.upg.robot); }
@@ -149,14 +170,16 @@ export class Game {
 
   newRock(forceLucky = false) {
     const lucky = !!forceLucky;
-    const gold = !lucky && Math.random() < goldChance(this.s.upg.gold);
-    const hp = this.rockHp() * (gold ? 1.5 : 1) * (lucky ? 1.2 : 1);
+    const boss = !lucky && this.s.bossIn <= 0;
+    const gold = !lucky && !boss && Math.random() < goldChance(this.s.upg.gold);
+    const hp = this.rockHp() * (gold ? 1.5 : 1) * (lucky ? 1.2 : 1) * (boss ? BOSS_HP : 1);
     this.rock = {
       hp,
       maxHp: hp,
-      rarity: this.rollRarity(lucky),
+      rarity: this.rollRarity(lucky || boss),
       gold,
       lucky,
+      boss,
       world: this.s.world,
       level: this.rockLevel(),
       seed: Math.random() * 100,
@@ -170,13 +193,22 @@ export class Game {
     if (!r || r.hp <= 0) return null;
     let dmg;
     let crit = false;
+    let feverStart = false;
     if (kind === 'tap') {
-      this.combo = Math.min(this.combo + 1, 99);
+      this.combo = Math.min(this.combo + 1, 999);
       this.comboT = 0.75;
       dmg = this.hitDamage();
-      if (Math.random() < CRIT_CHANCE) {
+      const cc = CRIT_CHANCE + (this.feverActive() ? FEVER_CRIT : 0);
+      if (Math.random() < cc) {
         dmg *= CRIT_MULT;
         crit = true;
+      }
+      if (!this.feverActive()) {
+        this.fever += FEVER_FILL * (1 + Math.min(this.combo, 40) / 40);
+        if (this.fever >= 1) {
+          this.startFever();
+          feverStart = true;
+        }
       }
     } else {
       dmg = kind;
@@ -184,7 +216,7 @@ export class Game {
     r.hp -= dmg;
     const broke = r.hp <= 0;
     if (broke) r.hp = 0;
-    return { dmg, crit, broke };
+    return { dmg, crit, broke, feverStart };
   }
 
   // reward for the broken rock. Returns details for the reveal.
@@ -193,7 +225,17 @@ export class Game {
     const rar = RARITIES[r.rarity];
     let value = this.rockValue(r.level, r.world) * rar.mult * this.coinMult();
     if (r.gold) value *= GOLD_MULT;
+    if (r.boss) value *= BOSS_COINS;
     value = Math.max(1, Math.round(value));
+    if (this.combo > 0 && !this.feverActive()) {
+      this.fever = Math.min(0.999, this.fever + FEVER_ROCK * (r.boss ? 3 : 1));
+    }
+    if (r.boss) {
+      this.s.bossIn = BOSS_EVERY - 1;
+      this.s.bossWins++;
+    } else if (!r.lucky) {
+      this.s.bossIn = Math.max(0, this.s.bossIn - 1);
+    }
     const key = r.world + '_' + r.rarity;
     const isNew = !this.s.album[key];
     this.s.album[key] = (this.s.album[key] || 0) + 1;
@@ -207,7 +249,10 @@ export class Game {
       this.s.rockLv[r.world]++;
       levelUp = true;
     }
-    return { value, rarity: r.rarity, gold: r.gold, lucky: r.lucky, isNew, levelUp, key, world: r.world };
+    return {
+      value, rarity: r.rarity, gold: r.gold, lucky: r.lucky, boss: !!r.boss, fever: this.feverActive(),
+      isNew, levelUp, key, world: r.world,
+    };
   }
 
   addCoins(v) {
@@ -215,13 +260,33 @@ export class Game {
     this.s.lifetime += v;
   }
 
-  tick(dt) {
+  // hold = no rock to hit right now (reveal / next rock rolling in): combo is kept alive
+  tick(dt, hold = false) {
     this.s.playSecs += dt;
-    if (this.comboT > 0) {
+    if (this.comboT > 0 && !hold) {
       this.comboT -= dt;
       if (this.comboT <= 0) this.combo = 0;
     }
     if (this.s.rushLeft > 0) this.s.rushLeft = Math.max(0, this.s.rushLeft - dt);
+    if (this.feverLeft > 0) this.feverLeft = Math.max(0, this.feverLeft - dt);
+    else if (this.combo === 0 && this.fever > 0) this.fever = Math.max(0, this.fever - FEVER_DECAY * dt);
+  }
+
+  // flying bonus orb reward
+  claimBonus() {
+    this.s.bonuses++;
+    const r = Math.random();
+    if (r < 0.15) {
+      this.s.lucky += 1;
+      return { kind: 'lucky' };
+    }
+    if (r < 0.45 && !this.feverActive()) {
+      this.startFever();
+      return { kind: 'fever' };
+    }
+    const coins = Math.round(Math.max(25, this.activeIncome() * BONUS_COIN_SECS));
+    this.addCoins(coins);
+    return { kind: 'coins', coins };
   }
 
   pause() { return cartPause(this.s.upg.cart); }

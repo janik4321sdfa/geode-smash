@@ -32,6 +32,7 @@
       <button id="btn-daily" class="round-btn" data-icon="gift" aria-label="Daily gift"><span class="dot"></span></button>
       <button id="btn-album" class="round-btn wide" data-icon="book" aria-label="Gem book"><span id="album-count" class="btn-num">0/40</span></button>
       <button id="btn-worlds" class="round-btn" data-icon="map" aria-label="Worlds"><span class="dot"></span></button>
+      <button id="btn-music" class="round-btn small" aria-label="Music"></button>
       <button id="btn-mute" class="round-btn small" aria-label="Sound"></button>
     </div>
   </header>
@@ -49,7 +50,9 @@
   <button id="btn-lucky" class="side-btn right" data-icon="lucky"><span id="lucky-count" class="sb-count">1</span><span class="sb-title">Lucky Rock</span><span id="lucky-sub" class="sb-sub">Tap to use</span></button>
 
   <div id="fx-layer"></div>
-  <div id="hp" class="hp"><div></div></div>
+  <div id="hp" class="hp"><div id="hp-tag" class="hp-tag"></div><div class="hp-bar"><div></div></div></div>
+  <div id="combo" class="combo"></div>
+  <div id="banner" class="banner"></div>
   <div id="reveal" class="reveal"></div>
   <div id="tut-hand" class="tut-hand" data-icon="hand"><span>TAP!</span></div>
   <div id="toasts" class="toasts"></div>
@@ -57,6 +60,7 @@
   <section id="shop" class="shop">
     <div class="shop-head">
       <div class="shop-title">Upgrades</div>
+      <div id="fever" class="fever"><i class="fv-ico" data-icon="flame"></i><div class="fv-bar"><div id="fever-fill"></div><span id="fever-txt">FEVER</span></div></div>
       <div class="modes">
         <button class="mode-btn on" data-mode="1">x1</button>
         <button class="mode-btn" data-mode="10">x10</button>

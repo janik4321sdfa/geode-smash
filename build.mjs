@@ -24,7 +24,8 @@ const css = fs.readFileSync(path.join(root, 'css', 'style.css'), 'utf8');
 
 for (const [name, t] of Object.entries(targets)) {
   const out = path.join(root, 'dist', name);
-  fs.rmSync(out, { recursive: true, force: true });
+  // remove contents (not the folder itself: it may be held open by an explorer/server cwd)
+  if (fs.existsSync(out)) for (const f of fs.readdirSync(out)) fs.rmSync(path.join(out, f), { recursive: true, force: true });
   fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
   const sdkFile = path.join(root, 'js', t.sdk);
   await esbuild.build({
