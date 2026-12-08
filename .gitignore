@@ -5,3 +5,5 @@ dist/
 media/*.mp4
 media/*.png
 media/*.jpg
+media/__pycache__/
+media/_*.jpg

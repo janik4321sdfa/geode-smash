@@ -838,7 +838,7 @@ export class Stage {
       iridescence: 0.35,
       iridescenceIOR: 1.5,
       flatShading: true,
-      envMapIntensity: 2.0,
+      envMapIntensity: 1.0,
     });
     this.gem = new THREE.Mesh(this.gemGeo, this.gemMat);
     this.gem.visible = false;
@@ -1302,13 +1302,13 @@ export class Stage {
     const cavityMat = std(cavityCol, { r: 0.5, e: crystalColor, ei: 0.25 });
     cavityMat.side = THREE.BackSide;
     const crystalMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.08,
-      metalness: 0.1,
+      color: crystalColor,
+      roughness: 0.16,
+      metalness: 0.05,
       flatShading: true,
       emissive: crystalColor,
-      emissiveIntensity: 0.72,
-      envMapIntensity: 1.8,
+      emissiveIntensity: 0.3,
+      envMapIntensity: 0.9,
     });
 
     const group = new THREE.Group();
@@ -1543,18 +1543,18 @@ export class Stage {
       this.gemMat.vertexColors = true;
       this.gemMat.color.set(0xffffff);
       this.gemMat.emissive.set(0x9a40c8);
-      this.gemMat.emissiveIntensity = 1.45;
+      this.gemMat.emissiveIntensity = 0.6;
       this.gemMat.iridescence = 1.0;
       this.gemFresnelMat.uniforms.uColor.value.set(0xff80ff);
     } else {
       this.gemMat.vertexColors = false;
       this.gemMat.color.copy(col);
       this.gemMat.emissive.copy(col);
-      this.gemMat.emissiveIntensity = 0.65 + res.rarity * 0.2;
+      this.gemMat.emissiveIntensity = 0.35 + res.rarity * 0.06;
       this.gemMat.iridescence = res.rarity >= 4 ? 0.85 : 0.35;
       this.gemFresnelMat.uniforms.uColor.value.set(rar.glow);
     }
-    this.gemFresnelMat.uniforms.uIntensity.value = 1.45 + res.rarity * 0.22;
+    this.gemFresnelMat.uniforms.uIntensity.value = 0.9 + res.rarity * 0.08;
     this.gemMat.needsUpdate = true;
 
     this.gem.visible = true;
@@ -1591,7 +1591,7 @@ export class Stage {
 
     this._spawnShockwave(isBoss ? 0xffd23f : rar.glow, 3.4 + res.rarity * 0.35 + (isBoss ? 1.4 : 0), 0.06, 0.45);
     if (res.rarity >= 3 || isBoss) {
-      this._spawnShockwave(0xffffff, 2.6 + res.rarity * 0.25, 0.12, 0.32);
+      this._spawnShockwave(rar.glow, 2.6 + res.rarity * 0.25, 0.12, 0.3);
     }
 
     this.shake = Math.max(this.shake, 0.08 + res.rarity * 0.03 + (isBoss ? 0.14 : 0));
@@ -2051,26 +2051,26 @@ export class Stage {
       }
 
       this.gemGlow.position.copy(this.gem.position);
-      this.gemGlow.scale.setScalar((1.65 + this.crackRes.rarity * 0.4) * gk * (1 + Math.sin(this.time * 6) * 0.06));
-      this.gemGlow.material.opacity = 0.82 * gk;
+      this.gemGlow.scale.setScalar((1.2 + this.crackRes.rarity * 0.16) * gk * (1 + Math.sin(this.time * 6) * 0.06));
+      this.gemGlow.material.opacity = 0.38 * gk;
 
       if (this.rays.visible) {
         this.rays.position.copy(this.gem.position).add(new THREE.Vector3(0, 0, -0.32));
         this.rays.quaternion.copy(this.camera.quaternion);
         this.rays.rotateZ(this.time * 0.65);
-        this.rays.scale.setScalar((2.8 + this.crackRes.rarity * 0.52) * gk);
-        this.rays.material.opacity = 0.62 * gk;
+        this.rays.scale.setScalar((2.6 + this.crackRes.rarity * 0.3) * gk);
+        this.rays.material.opacity = 0.3 * gk;
       }
       if (this.rays2.visible) {
         this.rays2.position.copy(this.gem.position).add(new THREE.Vector3(0, 0, -0.35));
         this.rays2.quaternion.copy(this.camera.quaternion);
         this.rays2.rotateZ(-this.time * 0.42);
-        this.rays2.scale.setScalar((2.3 + this.crackRes.rarity * 0.48) * gk);
-        this.rays2.material.opacity = 0.42 * gk;
+        this.rays2.scale.setScalar((2.2 + this.crackRes.rarity * 0.28) * gk);
+        this.rays2.material.opacity = 0.2 * gk;
       }
 
       this.gemLight.position.copy(this.gem.position);
-      this.gemLight.intensity = (2.6 + this.crackRes.rarity * 1.4) * gk;
+      this.gemLight.intensity = (0.9 + this.crackRes.rarity * 0.22) * gk;
 
       if (Math.random() < dt * (6 + this.crackRes.rarity * 2.5)) {
         const p = this.gem.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.9, 0.2));
@@ -2092,9 +2092,9 @@ export class Stage {
       this.gem.scale.setScalar(Math.max(0.01, this.gemSize * (1 - e * 0.78)));
       this.gem.rotation.y += dt * 9;
       this.gemGlow.position.copy(this.gem.position);
-      this.gemGlow.material.opacity = 0.8 * (1 - e);
-      this.rays.material.opacity = 0.62 * (1 - Math.min(1, k * 3));
-      this.rays2.material.opacity = 0.42 * (1 - Math.min(1, k * 3));
+      this.gemGlow.material.opacity = 0.38 * (1 - e);
+      this.rays.material.opacity = 0.3 * (1 - Math.min(1, k * 3));
+      this.rays2.material.opacity = 0.2 * (1 - Math.min(1, k * 3));
       this.gemLight.intensity *= 0.88;
 
       // halves sink smoothly
