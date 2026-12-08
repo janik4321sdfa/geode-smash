@@ -457,7 +457,10 @@ export class Stage {
     this.bloomPass = null;
     this.bloomBase = 0.55;
     this.bloomBoost = 0;
-    try {
+    // UnrealBloomPass disabled: measured it washes every world out (Frost sat 28.7 -> 12.2, r6 reveal 28 -> 11).
+    // Glow comes from additive gemGlow/rays/sparks + Fresnel shader instead (also ~saves a full-screen pass).
+    const ENABLE_BLOOM = false;
+    if (ENABLE_BLOOM) try {
       const composer = new EffectComposer(this.renderer);
       composer.setPixelRatio(this.maxDpr);
       const renderPass = new RenderPass(this.scene, this.camera);

@@ -28,7 +28,7 @@ export const WORLDS = [
   },
   {
     id: 2, name: 'Frosty Cave', short: 'Frost', cost: 150000, hp: 80, value: 90,
-    sky: ['#2f4fff', '#86dcff'], fog: '#6fb4ff', table: '#5fb0ee', tableDark: '#2f6aa8',
+    sky: ['#1f3dff', '#5fc8ff'], fog: '#3f8cff', table: '#3f9ae8', tableDark: '#1f4f9a',
     shell: ['#86a6c8', '#5f7fa6', '#b6d2ee'], band: '#f2fdff', decor: 'frost', accent: '#4ff0ff',
   },
   {
